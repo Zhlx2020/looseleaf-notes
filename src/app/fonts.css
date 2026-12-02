@@ -1,0 +1,91 @@
+/* Kevin Sans 自托管版(来源:kevintngo.github.io/looseleaf/fonts,woff2 已 vendor 至 public/fonts)。
+ * 内容与上游 kevin-sans.css 等价,仅把相对 url 改为本地路径 —— 修复 CLAUDE.md §6 P3(运行期外网依赖)。
+ * Kevin Sans 只覆盖拉丁字形;中文正文按风格宪法走系统中文字体栈(见 globals.css --font-ui-stack / .font-body)。
+ */
+@font-face {
+  font-family: "Kevin Sans";
+  src: url("/fonts/KevinSans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kevin Sans";
+  src: url("/fonts/KevinSans-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Kevin Sans Hand";
+  src: url("/fonts/KevinSans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 88%;
+  ascent-override: 120.45%;
+  descent-override: 60.23%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Kevin Sans Hand";
+  src: url("/fonts/KevinSans-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 88%;
+  ascent-override: 120.45%;
+  descent-override: 60.23%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Kevin Sans Script";
+  src: url("/fonts/KevinSans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 75%;
+  ascent-override: 128%;
+  descent-override: 40%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Kevin Sans Script";
+  src: url("/fonts/KevinSans-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 75%;
+  ascent-override: 128%;
+  descent-override: 40%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Kevin Sans Type";
+  src: url("/fonts/KevinSans-Regular.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 82%;
+  ascent-override: 85.37%;
+  descent-override: 36.59%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Kevin Sans Type";
+  src: url("/fonts/KevinSans-Bold.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+  size-adjust: 82%;
+  ascent-override: 85.37%;
+  descent-override: 36.59%;
+  line-gap-override: 0%;
+}

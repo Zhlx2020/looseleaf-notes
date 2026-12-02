@@ -1,0 +1,330 @@
+/*
+ * 编辑器专用样式(/note/new)。
+ *
+ * 1. 深色桌面 —— 与详情页一致:纸恒浅色,深色只作用桌面(§3.6)。
+ * 2. 编辑区 —— 纯 Markdown,越朴素越好(§3.2-5「禁止手绘输入框边框」)。
+ * 3. 批注纸签 —— 预览态选中文字后,选区下方 8px 弹出。
+ * 4. 「已保存」手绘章 —— 保存成功的小章,不是系统 Toast。
+ */
+
+@media (prefers-color-scheme: dark) {
+  .ll-editor-desk {
+    --ll-desk: #2a2723;
+    --ll-desk-deep: #211f1b;
+  }
+}
+
+/* 工具栏:ghost 常态不画框,hover / active / focus 时才显示。 */.ll-editor-toolbar > [data-slot="button"] > svg [data-layer="rest"],
+.ll-editor-toolbar > div > [data-slot="button"] > svg [data-layer="rest"] {
+  opacity: 0;
+}
+
+.ll-editor-toolbar [data-slot="button"]:is(:hover, :active, :focus-visible) > svg [data-layer="rest"] {
+  opacity: 1;
+}
+
+/*
+ * 工具栏滚动条(Phase 26)。窄屏放不下整行工具时保留横向滚动手感,
+ * 但不要任何视觉滚动条;桌面宽屏本来就不该溢出。
+ * `overflow-x: auto` 会让另一轴按规范计算成 auto,纵向溢出也在这里一并锁死。
+ */
+.ll-editor-toolbar {
+  overflow-y: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.ll-editor-toolbar::-webkit-scrollbar {
+  display: none;
+}
+
+/*
+ * 滚动条隐藏(Phase 30):左栏 textarea、右栏实时预览、阅读 tab 都保留
+ * 滚轮 / 拖动手感,但不画视觉滚动条 —— 左右两栏像同一张连续的纸。
+ * textarea 的那份规则在下方 .ll-editor-area 里(overlay 对齐需要它)。
+ */
+.ll-editor-scroll {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.ll-editor-scroll::-webkit-scrollbar {
+  display: none;
+}
+
+/* 编辑区:纸色内衬与轻边框过渡,不套手绘边框。 */
+.ll-editor-writing {
+  --ll-editor-inset: color-mix(in srgb, var(--ll-paper) 94%, var(--ll-paper-shade));
+  position: relative;
+  border-radius: 6px;
+  background: var(--ll-editor-inset);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ll-pencil-mark) 20%, transparent);
+  transition: box-shadow 160ms ease;
+}
+
+.ll-editor-writing:focus-within {
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ll-pencil-mark) 42%, transparent);
+}
+
+/* textarea 的 UA 默认字体是 monospace —— 这里显式落回正文系统字体栈,
+   与 mirror / 预览 / 详情页同字体(用户反馈 C1)。 */
+.ll-editor-area {
+  position: relative;
+  z-index: 2;
+  font-family: var(--font-ui-stack);
+  font-size: 17px;
+  line-height: 32px;
+  color: var(--ll-ink);
+  padding: 12px;
+  border-radius: 6px;
+  background: transparent;
+  caret-color: var(--ll-caret);
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  letter-spacing: normal;
+  /* 固定换行算法:textarea 默认 wrap,而 mirror 会继承 body 的 text-wrap: pretty,
+     长段落的断行点会不同,遮蔽层随之错位。两边都钉死为 wrap。 */
+  text-wrap: wrap;
+  /*
+   * 视口高布局下 textarea 是左栏自己的滚动容器(Phase 26)。
+   * 滚动条必须隐藏:经典滚动条会占掉 textarea 的内容宽度,而 overlay
+   * (mirror)没有滚动条,两边的换行点会错开、笔迹随之错位。
+   * 滚轮 / 光标跟随仍可滚动,只是不画滚动条。
+   */
+  overflow-y: auto;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+
+.ll-editor-area::-webkit-scrollbar {
+  display: none;
+}
+
+.ll-editor-area::placeholder {
+  color: var(--ll-placeholder);
+}
+
+/*
+ * overlay 与可见 textarea 像素级对齐：标签不渲染、不占位，只有批注内容
+ * 画 CSS 近似底色/线。textarea 保持墨色，从 overlay 的透明处透出。
+ */
+.ll-editor-mirror {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  overflow: hidden;
+  pointer-events: none;
+  padding: 12px;
+  border-radius: 6px;
+  font-family: var(--font-ui-stack);
+  font-size: 17px;
+  line-height: 32px;
+  color: transparent;
+  white-space: pre-wrap;
+  overflow-wrap: break-word;
+  word-break: break-word;
+  letter-spacing: normal;
+  text-align: start;
+  /* 与 textarea 同一换行算法 —— 见 .ll-editor-area 的 text-wrap 说明。 */
+  text-wrap: wrap;
+}
+
+.ll-editor-mirror-content {
+  display: block;
+  will-change: transform;
+}
+
+/* 普通文字:透明(让 textarea 的墨色文字透出) */
+.ll-mirror-plain {
+  color: transparent;
+}
+
+/* 标签已从投影中剔除，不再占宽度或生成纸色幽灵空白。 */
+.ll-mirror-tag {
+  display: none;
+}
+
+/* 高亮:半透明黄底(文字仍透出为墨色) */
+.ll-mirror-highlight {
+  color: transparent;
+  background: color-mix(in srgb, var(--ll-hi) 58%, transparent);
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  border-radius: 3px 8px 4px 9px / 8px 3px 9px 4px;
+}
+
+/* 下划线:底部手绘感线 */
+.ll-mirror-underline {
+  color: transparent;
+  text-decoration: underline;
+  text-decoration-color: var(--ll-red);
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+  text-decoration-skip-ink: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* 圈注:近似用逐行铅笔描边(不改变布局) */
+.ll-mirror-circle {
+  color: transparent;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  border-radius: 6px 8px 7px 9px / 7px 6px 8px 9px;
+  box-shadow: 0 0 0 1.5px var(--ll-red);
+}
+
+/* 删除线:穿过字身中部的线 */
+.ll-mirror-strike {
+  color: transparent;
+  text-decoration: line-through;
+  text-decoration-color: var(--ll-red);
+  text-decoration-thickness: 1.5px;
+  text-decoration-skip-ink: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/* 涂鸦:铅笔波浪线 */
+.ll-mirror-scribble {
+  color: transparent;
+  text-decoration: underline;
+  text-decoration-style: wavy;
+  text-decoration-color: var(--ll-pencil);
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 5px;
+  text-decoration-skip-ink: none;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+
+/*
+ * 编辑与预览同字体同字号同行高(C1):预览与写入/阅读两个 tab 走同一个
+ * 系统中文字体栈,基准字号与行高对齐 textarea 的 17px/32px,消除左右两栏
+ * (以及写入↔阅读切换时)的字体跳变。只作用编辑器域,详情页排版(note.css)不动。
+ */
+.ll-editor-desk .ll-note-prose {
+  font-size: 17px;
+  line-height: 32px;
+}
+
+/* 代码块与段落同属正文层，1.1em 上下段距；首尾仍由 note.css 归零。 */
+.ll-note-prose > [data-slot="code-block"] {
+  margin-block: 1.1em;
+}
+
+.ll-note-prose > :first-child[data-slot="code-block"] {
+  margin-block-start: 0;
+}
+
+.ll-note-prose > :last-child[data-slot="code-block"] {
+  margin-block-end: 0;
+}
+
+.ll-code-language-picker {
+  position: fixed;
+  z-index: var(--ll-z-overlay);
+  width: min(320px, calc(100vw - 24px));
+  padding: 12px;
+  border: 1px solid var(--ll-line-soft);
+  border-radius: 6px;
+  background: var(--ll-paper);
+  box-shadow: var(--ll-shadow-loose);
+}
+
+/*
+ * 表格网格编辑器(Phase 15)—— 外壳是 Paper(手绘裁切边),
+ * 输入框保持朴素描边;行列多时面板内部滚动,不把弹层撑出视口。
+ */
+.ll-table-editor {
+  position: fixed;
+  z-index: var(--ll-z-popover);
+  width: min(680px, calc(100vw - 24px));
+  max-height: calc(100vh - 24px);
+  overflow: auto;
+}
+
+.ll-table-editor-scroll {
+  max-height: 52vh;
+  overflow: auto;
+}
+
+/* 预览区:与详情页同源纸色,不再透出编辑器的素白底。 */
+.ll-editor-preview {
+  padding: 20px;
+  border-radius: 4px;
+  background: var(--ll-paper);
+}
+
+/* 批注纸签:纸色底 + 手绘描边,5 个批注按钮 */
+.ll-annot-chit {
+  position: fixed;
+  z-index: var(--ll-z-popover);
+  min-height: 36px;
+  padding: 2px 6px;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  background: var(--ll-paper);
+  border-radius: 6px;
+  box-shadow:
+    0 1px 2px rgb(41 39 35 / 8%),
+    0 12px 32px rgb(41 39 35 / 10%);
+}
+
+/* 纸签的小三角,指向选区 */
+.ll-annot-chit::before {
+  content: "";
+  position: absolute;
+  top: -5px;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 10px;
+  height: 10px;
+  background: var(--ll-paper);
+  border-radius: 2px;
+  rotate: 45deg;
+  box-shadow: -1px -1px 1px rgb(41 39 35 / 6%);
+}
+
+/* 「已保存」手绘章 —— vendored Circled,不使用 CSS 正圆。 */
+.ll-saved-stamp {
+  --ll-riso: color-mix(in srgb, var(--ll-red) 65%, transparent);
+  position: fixed;
+  z-index: var(--ll-z-toast);
+  width: 64px;
+  height: 64px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--ll-red);
+  font-family: var(--font-ui-stack);
+  font-size: 12px;
+  font-weight: 700;
+  letter-spacing: 0.06em;
+  background: color-mix(in srgb, var(--ll-paper) 92%, transparent);
+  pointer-events: none;
+  animation: ll-saved-pop 0.34s var(--ll-ease-pop) both;
+}
+
+.ll-saved-label {
+  display: inline-block;
+  padding: 6px;
+  white-space: nowrap;
+}
+
+@keyframes ll-saved-pop {
+  0% {
+    opacity: 0;
+    scale: 0.6;
+  }
+  60% {
+    opacity: 1;
+    scale: 1.12;
+  }
+  100% {
+    opacity: 1;
+    scale: 1;
+  }
+}

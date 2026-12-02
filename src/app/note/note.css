@@ -1,0 +1,303 @@
+/*
+ * 笔记页专用样式。两件事:
+ *
+ * 1. 深色桌面 —— 风格宪法 §3.6:纸永远是浅色,深色只作用在桌面/画布背景,
+ *    并且跟随系统(不设开关、不做设置项)。globals.css 的配色区不归本阶段改,
+ *    所以这里只给笔记页做局部覆盖:覆盖的是「桌面」,纸色(--ll-paper)不动。
+ *
+ * 2. 正文排版 —— 正文层完全不做手绘(§3.1):系统中文字体栈、行高 ≥ 1.7。
+ *    配色一律走 CSS 变量,不硬编码(§3.2-6)。
+ */
+
+@media (prefers-color-scheme: dark) {
+  .ll-note-desk {
+    --ll-desk: #2a2723;
+    --ll-desk-deep: #211f1b;
+  }
+}
+
+/* 标题文字属于正文层 —— 不套 font-hand / font-script(§3.1)。
+   尺寸 / 行高 / 颜色对齐官方 dk-heading level2(Phase 11b T1):
+   clamp(1.9rem, 3.5vw, 2.35rem) / 700 / 1.15 / ll-ink-you / balance。
+   行高 1.15 是标题层,宪法 §3.1 的「≥ 1.7」约束的是正文行,这里与官方一致。
+   Phase 13b B4:官方一级标题是干净的单色手写体 —— 去掉 ll-riso 套印重影
+   (蓝字 + 橙影被读成「蓝红字」),也去掉标题下的手绘横线(官方一级标题不压线),
+   中文标题的手绘感只留下面这层极淡的马克笔垫底。 */
+.ll-note-title {
+  font-family: var(--font-ui-stack);
+  font-size: clamp(1.9rem, 3.5vw, 2.35rem);
+  font-weight: 700;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--ll-ink-you);
+  text-wrap: balance;
+}
+
+/*
+ * 多行中文标题行高 1.15 会显得挤(拉丁手写体字形紧凑,中文方块字不紧凑),
+ * 375 窄屏上长标题往往折成 3–4 行,这里放宽到 1.25 —— 只动行距,不动尺寸与色。
+ */
+@media (max-width: 639px) {
+  .ll-note-title {
+    line-height: 1.25;
+  }
+}
+
+/*
+ * 详情页 H1 马克笔垫底(Phase 9b B4 引入;Phase 13b B4 调淡)。
+ *
+ * qwen 论证:马克笔是色块横扫、不吃字形,垫在中文标题下合法 —— 这是绕开「拉丁手写体对中文
+ * 必然 fallback」困境的第一抓手。ll-riso 的橙影去掉后(任务书 B4:蓝字 + 橙影被读成
+ * 「蓝红字」),这层黄垫底是标题仅剩的一点手绘感,压到很淡,只当「纸上有痕」,
+ * 不再与官方「干净单色 H1」的形态打架。
+ *
+ * 不直接用 `ll-swipe` utility:它会把 color 一起改成 --ll-selection-text,而标题文字色
+ * 属于正文层(--ll-ink),不该被横扫改写。这里只取它的底色与不规则圆角。
+ * 用 background-box 而非 padding 让横扫只在字形周围留一点空气,不撑动行高。
+ */
+.ll-note-title.ll-marker-pad {
+  background-color: color-mix(in srgb, var(--ll-hi-select) 38%, transparent);
+  background-clip: border-box;
+  border-radius: 3px 8px 4px 9px / 8px 3px 9px 4px;
+  padding-inline: 0.18em;
+  margin-inline: -0.18em;
+  /* 多行标题每行各自一块(与 globals.css 的 mark 同策略) */
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.ll-note-prose {
+  font-family: var(--font-ui-stack);
+  font-size: 1.02rem;
+  line-height: 1.85;
+  color: var(--ll-ink-soft);
+  overflow-wrap: break-word;
+}
+
+.ll-note-prose > :first-child {
+  margin-block-start: 0;
+}
+
+.ll-note-prose > :last-child {
+  margin-block-end: 0;
+}
+
+.ll-note-prose p {
+  margin: 0;
+}
+
+.ll-note-prose p + p {
+  margin-block-start: 1.05em;
+}
+
+.ll-note-prose h1,
+.ll-note-prose h2,
+.ll-note-prose h3,
+.ll-note-prose h4,
+.ll-note-prose h5,
+.ll-note-prose h6 {
+  margin: 1.7em 0 0.55em;
+  color: var(--ll-ink);
+  font-weight: 600;
+  line-height: 1.7;
+  text-wrap: balance;
+}
+
+/* 正文子标题尺寸对齐官方 dk-heading level3 / level4(Phase 11b T1):
+   h2 → 1.6rem、h3 → 1.3rem,色都用 --ll-ink(官方 level3/4 也是 ink,不是 ink-you)。
+   字体仍是系统中文字体栈 —— 官方 dk-heading 的 font-script 对中文会 fallback 割裂,刻意不照搬。 */
+.ll-note-prose h1 {
+  font-size: 1.5rem;
+}
+
+.ll-note-prose h2 {
+  font-size: 1.6rem;
+}
+
+.ll-note-prose h3 {
+  font-size: 1.3rem;
+}
+
+/* 标题的悬停形态在组件里(官方 AnchorHeading:锚点 + hover 马克笔下划线 + 淡入的链图标)。
+   这里只负责让标题锚点不吃正文链接的通栏规则 —— 正文链接恒有下划线,
+   标题锚点是「默认无下划线、hover 才出」,两者不能共用一条声明。 */
+.ll-note-prose :is(h2, h3) > a.ll-heading-anchor {
+  color: inherit;
+  font-weight: inherit;
+  text-decoration: none;
+  text-decoration-color: transparent;
+  text-decoration-thickness: 2px;
+  text-underline-offset: 4px;
+}
+
+.ll-note-prose :is(h2, h3) > a.ll-heading-anchor:hover,
+.ll-note-prose :is(h2, h3) > a.ll-heading-anchor:focus-visible {
+  text-decoration-line: underline;
+  text-decoration-color: var(--ll-marker);
+}
+
+.ll-note-prose h4,
+.ll-note-prose h5,
+.ll-note-prose h6 {
+  font-size: 1.02rem;
+}
+
+.ll-note-prose ul,
+.ll-note-prose ol {
+  margin: 0.9em 0;
+  padding-inline-start: 1.6em;
+  /* 要点符号换 ink 手绘圆点/对勾(Phase 13b render ②):去掉原生 disc/decimal,
+     由 render-extra 的 `li` 映射注入 .ll-list-bullet(见下) */
+  list-style: none;
+}
+
+.ll-note-prose li {
+  position: relative;
+  margin: 0.28em 0;
+  padding-inline-start: 0.2em;
+}
+
+.ll-note-prose li > p {
+  margin: 0.28em 0;
+}
+
+/*
+ * 手绘要点符号(圆点/对勾):绝对定位到列表容器的左 padding 区,不吃正文行高。
+ * - 竖向对齐正文首行中线(18px/1.9 行高的首行中心 ≈ 0.62em);
+ * - 符号是纯装饰(aria-hidden,读屏仍报出列表语义),文字仍是系统中文字体栈。
+ */
+.ll-note-prose .ll-list-bullet {
+  position: absolute;
+  inset-inline-start: -1.3em;
+  top: 0.62em;
+  display: inline-flex;
+  pointer-events: none;
+}
+
+/* GFM 任务列表:勾选框由 TaskCheckbox 渲染,不再画要点符号,
+   把勾选框拉回 flush-left(抵消上面的列表左 padding) */
+.ll-note-prose li:has(> input[type="checkbox"]) {
+  list-style: none;
+  margin-inline-start: -1.35em;
+}
+
+.ll-note-prose input[type="checkbox"] {
+  margin-inline-end: 0.45em;
+  accent-color: var(--ll-marker);
+}
+
+/* blockquote 兜底只管裸 <blockquote>:官方 Quote 组件(data-slot="quote-text")自带引号留白,
+   官方 vendored 组件里 figure 内的 blockquote 不带 data-slot 时也按裸块处理 —— Phase 11b
+   起由映射层加 ll-note-quote 类名区分 */
+.ll-note-prose blockquote:not(.ll-note-quote) {
+  margin: 1.1em 0;
+  padding-inline-start: 1em;
+  border-inline-start: 2px solid var(--ll-pencil-mark);
+  color: var(--ll-pencil-text);
+}
+
+/* 正文链接对齐官方 docs.css 的 `:where(.dk-article a)` 规则(Phase 11b T2):
+   ll-link 色 / 700 / 下划线 1.5px / offset 0.28em / skip-ink none;hover 色加深 + 2.5px。
+   skip-ink none 让线穿过中文笔画的下方(字形降部),与官方一致 —— 线压在字底部而不是被
+   字形切断,视觉上更「纸上有笔」。 */
+.ll-note-prose a,
+.ll-note-tags a {
+  color: var(--ll-link);
+  font-weight: 700;
+  text-decoration: underline;
+  text-decoration-thickness: 1.5px;
+  text-underline-offset: 0.28em;
+  text-decoration-skip-ink: none;
+}
+
+.ll-note-prose a:hover,
+.ll-note-tags a:hover {
+  color: var(--ll-link-hover);
+  text-decoration-thickness: 2.5px;
+}
+
+/* 详情页标签链接行(Phase 18):对齐官方 Related 的蓝色下划线链接行,
+   去掉纸贴底/描边。颜色与下划线复用上面正文链接的同一条规则。 */
+.ll-note-tags a {
+  transition: color var(--ll-dur-hover) var(--ll-ease-out);
+}
+
+/* 分割线:Markdown `---` 已由 render-extra 映射为 vendored Separator(手绘虚线),
+   这里不再画浏览器细实线;这条规则只兜住未来未走映射的裸 `<hr>`。 */
+.ll-note-prose hr {
+  margin: 1.6em 0;
+  border: 0;
+  border-block-start: 1px solid var(--ll-line-soft);
+}
+
+.ll-note-prose strong {
+  color: var(--ll-ink);
+  font-weight: 600;
+}
+
+/* 行内代码 —— 正文层,安静的底色(§3.2-4) */
+.ll-note-prose code {
+  padding: 0.1em 0.32em;
+  border-radius: 3px;
+  background: color-mix(in srgb, var(--ll-pencil-mark) 14%, transparent);
+  color: var(--ll-ink);
+  font-family: var(--font-mono);
+  font-size: 0.9em;
+}
+
+/*
+ * 下面的 pre / table / th / td / img 兜底样式是「原始 HTML 落到正文里」时的
+ * 降级排版。现在代码块、表格、图片分别由 CodeBlock / Table / Polaroid 组件
+ * 渲染(它们都带 `data-slot`),这些兜底规则不能去 clobber 组件自己的样式,
+ * 所以一律用 `:not([data-slot])` 排除掉组件的根节点与内部节点。
+ */
+.ll-note-prose pre:not([data-slot]) {
+  margin: 1.1em 0;
+  padding: 0.9em 1em;
+  overflow-x: auto;
+  border-radius: 4px;
+  background: color-mix(in srgb, var(--ll-pencil-mark) 12%, transparent);
+}
+
+.ll-note-prose pre:not([data-slot]) code {
+  padding: 0;
+  background: none;
+  font-size: 0.86em;
+  line-height: 1.7;
+}
+
+/*
+ * 图片现在一律由 Polaroid 组件渲染(components.img),内部的 img 由
+ * `[data-slot="polaroid-image"] img` 用 `size-full object-cover` 填满方形窗口
+ * (特异性更高,这里的 max-width 不会去 clobber 它)。这条规则只兜住
+ * 未来「没有走组件」的裸 <img>,避免撑破纸面。
+ */
+.ll-note-prose img {
+  max-width: 100%;
+  height: auto;
+}
+
+.ll-note-prose table:not([data-slot="table"]) {
+  width: 100%;
+  margin: 1.1em 0;
+  border-collapse: collapse;
+  font-size: 0.94em;
+}
+
+.ll-note-prose th:not([data-slot]),
+.ll-note-prose td:not([data-slot]) {
+  padding: 0.4em 0.6em;
+  border-block-end: 1px solid var(--ll-line-soft);
+  text-align: start;
+}
+
+.ll-note-prose th:not([data-slot]) {
+  color: var(--ll-ink);
+  font-weight: 600;
+}
+
+/* 删除线的兜底:笔迹还没量出来时,原生 line-through 仍然能看出被划掉 */
+.ll-note-prose s,
+.ll-note-prose del {
+  color: var(--ll-pencil-text);
+}

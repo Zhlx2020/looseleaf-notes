@@ -1,0 +1,259 @@
+﻿{
+  "report": {
+    "grid": {
+      "top": 56,
+      "left": 145,
+      "right": 1445,
+      "bottom": 1282,
+      "w": 1300
+    },
+    "viewport": [
+      1600,
+      1000
+    ],
+    "sidebarPaper": {
+      "top": 80,
+      "left": 177,
+      "right": 433,
+      "bottom": 1008,
+      "w": 256
+    },
+    "writeCard": {
+      "top": 80,
+      "left": 433,
+      "right": 1149,
+      "bottom": 168,
+      "w": 716
+    },
+    "statsPaper": {
+      "top": 80,
+      "left": 1173,
+      "right": 1413,
+      "bottom": 581,
+      "w": 240
+    },
+    "firstCards": [
+      {
+        "variant": "index",
+        "top": 267
+      },
+      {
+        "variant": "index",
+        "top": 447
+      },
+      {
+        "variant": "index",
+        "top": 627
+      },
+      {
+        "variant": "pad",
+        "top": 807
+      }
+    ],
+    "variants": [
+      "index",
+      "index",
+      "index",
+      "pad",
+      "scrap"
+    ],
+    "rightEdges": [
+      1149,
+      1149,
+      1149,
+      1149,
+      1149
+    ],
+    "fasteners": [
+      {
+        "kind": "binder-clip",
+        "top": 84,
+        "left": 283,
+        "right": 321,
+        "bottom": 127,
+        "w": 38
+      }
+    ],
+    "tapes": 0,
+    "deskObjects": true,
+    "shadows": {
+      "write": "0 1px 1.5px rgb(58 44 30 / calc(.2 * 1)), 0 6px 11px -5px rgb(58 44 30 / calc(.24 * 1))",
+      "note": "0 1px 1.5px rgb(58 44 30 / calc(.2 * 1)), 0 6px 11px -5px rgb(58 44 30 / calc(.24 * 1))",
+      "stats": "0 1px 1.5px rgb(58 44 30 / calc(.2 * 1)), 0 6px 11px -5px rgb(58 44 30 / calc(.24 * 1))"
+    },
+    "headerAboveList": [],
+    "tagBarTop": 204
+  },
+  "sweep": [
+    {
+      "w": 1440,
+      "inner": [
+        1440,
+        900
+      ],
+      "scrollW": 1430,
+      "write": {
+        "top": 80,
+        "left": 353,
+        "right": 1069,
+        "w": 716
+      },
+      "stats": {
+        "top": 80,
+        "left": 1093,
+        "right": 1333,
+        "w": 240
+      },
+      "side": {
+        "top": 80,
+        "left": 97,
+        "right": 353,
+        "w": 256
+      },
+      "writeVariantCount": 5
+    },
+    {
+      "w": 1280,
+      "inner": [
+        1280,
+        900
+      ],
+      "scrollW": 1270,
+      "write": {
+        "top": 80,
+        "left": 288,
+        "right": 974,
+        "w": 686
+      },
+      "stats": {
+        "top": 80,
+        "left": 998,
+        "right": 1238,
+        "w": 240
+      },
+      "side": {
+        "top": 80,
+        "left": 32,
+        "right": 288,
+        "w": 256
+      },
+      "writeVariantCount": 5
+    },
+    {
+      "w": 1024,
+      "inner": [
+        1024,
+        900
+      ],
+      "scrollW": 1014,
+      "write": {
+        "top": 80,
+        "left": 288,
+        "right": 982,
+        "w": 694
+      },
+      "stats": {
+        "top": 0,
+        "left": 0,
+        "right": 0,
+        "w": 0
+      },
+      "side": {
+        "top": 80,
+        "left": 32,
+        "right": 288,
+        "w": 256
+      },
+      "writeVariantCount": 5
+    },
+    {
+      "w": 768,
+      "inner": [
+        768,
+        900
+      ],
+      "scrollW": 758,
+      "write": {
+        "top": 80,
+        "left": 288,
+        "right": 726,
+        "w": 438
+      },
+      "stats": {
+        "top": 0,
+        "left": 0,
+        "right": 0,
+        "w": 0
+      },
+      "side": {
+        "top": 80,
+        "left": 32,
+        "right": 288,
+        "w": 256
+      },
+      "writeVariantCount": 5
+    },
+    {
+      "w": 375,
+      "inner": [
+        375,
+        900
+      ],
+      "scrollW": 365,
+      "write": {
+        "top": 80,
+        "left": 16,
+        "right": 349,
+        "w": 333
+      },
+      "stats": {
+        "top": 0,
+        "left": 0,
+        "right": 0,
+        "w": 0
+      },
+      "side": null,
+      "writeVariantCount": 5
+    }
+  ],
+  "views": [
+    {
+      "q": "?view=loose",
+      "header": null,
+      "writeTop": 80,
+      "tagBarTop": 204,
+      "firstCardVariant": "index",
+      "firstUlPt": "0px",
+      "error": null
+    },
+    {
+      "q": "?view=archive",
+      "header": null,
+      "writeTop": null,
+      "tagBarTop": null,
+      "firstCardVariant": null,
+      "firstUlPt": "0px",
+      "error": null
+    },
+    {
+      "q": "?page=2",
+      "header": null,
+      "writeTop": null,
+      "tagBarTop": 80,
+      "firstCardVariant": "index",
+      "firstUlPt": "0px",
+      "error": null
+    },
+    {
+      "q": "?date=2026-12-02",
+      "header": "全部· 12 月 2 日",
+      "writeTop": 120,
+      "tagBarTop": 244,
+      "firstCardVariant": "index",
+      "firstUlPt": "0px",
+      "error": null
+    }
+  ],
+  "errors": [],
+  "hydration": []
+}
