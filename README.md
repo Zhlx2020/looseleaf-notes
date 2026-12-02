@@ -65,11 +65,75 @@ pnpm dev
 
 打开 http://localhost:3000 即可。Open http://localhost:3000.
 
+## 服务器部署 / Server deployment
+
+### 1. 部署 Memos / Deploy Memos
+
+下载 Memos 二进制，放到一个固定目录，例如 `/opt/memos`。
+Download the Memos binary into a fixed directory, for example `/opt/memos`.
+
+```bash
+mkdir -p /opt/memos/data
+cd /opt/memos
+# 下载对应系统的 release，解压得到 memos 二进制
+nohup ./memos --port 8081 --data /opt/memos/data > memos.log 2>&1 &
+```
+
+Windows 用 `memos.exe --port 8081 --data <数据目录>`，命令参数相同。
+On Windows use `memos.exe --port 8081 --data <data-dir>` with the same flags.
+
+数据全部在 `--data` 指定的目录里。Do not put this directory inside the web app.
+All data lives in the `--data` directory. Keep it outside the web app directory.
+
+### 2. 部署前端 / Deploy the frontend
+
+```bash
+cd app
+pnpm install
+pnpm build
+```
+
+用 systemd、pm2 或 Docker 常驻运行。`pnpm start` 默认监听 3000 端口。
+Keep it running with systemd, pm2 or Docker. `pnpm start` listens on port 3000 by default.
+
+### 3. 配置 / Configuration
+
+在 `app/.env.local` 设置两个变量。Set two variables in `app/.env.local`:
+
+```
+MEMOS_BASE_URL=http://127.0.0.1:8081
+MEMOS_PAT=<Memos 后台生成的 Personal Access Token>
+```
+
+- `MEMOS_BASE_URL`：前端服务器访问 Memos 的地址。同一台机器用 `127.0.0.1`，不同机器写 Memos 服务器的实际地址。
+- `MEMOS_PAT`：在 Memos 网页端「设置 → 个人访问令牌」生成。它只在服务端读取，不要写进前端代码或提交到 git。
+- 改完配置后重新执行 `pnpm build` 并重启前端进程。
+
+`MEMOS_BASE_URL`: where the frontend server reaches Memos. Use `127.0.0.1` on the same machine; use the real host otherwise.
+`MEMOS_PAT`: create it in Memos under Settings → Personal Access Tokens. It is read server-side only. Never commit it. Rebuild and restart the frontend after changing either value.
+
+上传上限为 16MB，代码在 `src/app/api/canvas/[uid]/route.ts` 和 `src/app/api/memos/[uid]/image/route.ts` 的 `MAX_BYTES`，按需修改后重新构建。
+The 16MB upload limit is `MAX_BYTES` in the two API route files above. Change it there and rebuild if needed.
+
+### 4. 备份 / Backup
+
+停掉或暂停 Memos 后，打包 `--data` 目录。SQLite 数据库和附件都在里面。
+Stop or pause Memos, then archive the `--data` directory. It contains the SQLite database and all attachments.
+
+```bash
+tar czf memos-backup-$(date +%F).tar.gz -C /opt/memos data
+```
+
+恢复时先停 Memos，解包回同一目录，再启动。
+To restore, stop Memos, unpack the archive to the same path, then start it again.
+
+前端没有独立数据，代码从 git 拉取即可，不必单独备份。
+The frontend has no separate data. Deploy it from git; no separate backup is needed.
+
 ## 架构 / Architecture
 
 前端 + 后端两段结构，前端通过 BFF 访问 Memos。
 Frontend and backend are separate. The frontend reaches Memos through a BFF.
-
 - **Memos** 提供存储和账号，运行在 8081 端口。笔记、附件、用户、分册都存这里。
 - **Next.js 前端** 负责界面和交互。写操作经过自己的 API 路由做鉴权（登录会话 + 笔记归属校验），密钥只在服务端。
 - **Looseleaf 组件** 提供纸张、贴纸、手绘批注等外观，源码 vendored 在仓库中。
