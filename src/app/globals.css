@@ -1026,44 +1026,28 @@
     line-height: 1.7;
 }
 
-/* ---------- 正文字体切换(Phase 14d / fonts2) ----------
+/* ---------- 正文字体切换 ----------
    默认霞鹜文楷。选中后 <html data-font="..."> 覆盖 --font-ui-stack:
    正文 / 标题 / 预览 / 编辑器 / 时间线卡片(note.css / editor.css / .font-body /
    --font-sans 及各组件 inline 的 fontFamily)全都走这一个变量,一处覆盖全局生效。
    各字体 @font-face 在 public/fonts/*,由 chrome/font-picker.tsx(及 layout 的
    before-paint 引导)按需注入 <link>(不进 globals @import,避免默认加载全部)。
    unlayered 规则优先级高于 @theme 生成的 :root 层,覆盖稳定。
-   回退链:所选手写体 → 霞鹜文楷 → 系统字,保证手写体缺字时不落到宋体/黑体。 */
+   回退链:所选字体 → 霞鹜文楷 → 系统字,保证字形覆盖。 */
 [data-font="wenkai"] {
   --font-ui-stack: "LXGW WenKai", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
 }
 
-[data-font="kuaile"] {
-  --font-ui-stack: "ZCOOL KuaiLe", "LXGW WenKai", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+[data-font="noto-sans"] {
+  --font-ui-stack: "Noto Sans SC", "LXGW WenKai", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
 }
 
-[data-font="mashan"] {
-  --font-ui-stack: "Ma Shan Zheng", "LXGW WenKai", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+[data-font="noto-serif"] {
+  --font-ui-stack: "Noto Serif SC", "LXGW WenKai", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
 }
 
-[data-font="longcang"] {
-  --font-ui-stack: "Long Cang", "LXGW WenKai", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
-}
-
-[data-font="zhimang"] {
-  --font-ui-stack: "Zhi Mang Xing", "LXGW WenKai", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
-}
-
-[data-font="liujian"] {
-  --font-ui-stack: "Liu Jian Mao Cao", "LXGW WenKai", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
-}
-
-[data-font="xiaowei"] {
-  --font-ui-stack: "ZCOOL XiaoWei", "LXGW WenKai", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
-}
-
-[data-font="qingke"] {
-  --font-ui-stack: "ZCOOL QingKe HuangYou", "LXGW WenKai", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
+[data-font="smiley"] {
+  --font-ui-stack: "Smiley Sans", "LXGW WenKai", ui-sans-serif, system-ui, -apple-system, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", "Source Han Sans SC", "Noto Sans CJK SC", sans-serif;
 }
 
 @utility ll-riso {

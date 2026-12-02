@@ -1,0 +1,15 @@
+node_modules
+.next
+.git
+.git-broken-*
+.env*
+.env.local
+.playwright-cli
+.shots
+shots
+docs
+scripts
+briefs
+*.log
+.DS_Store
+screenshots

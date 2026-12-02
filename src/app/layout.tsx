@@ -24,13 +24,14 @@ export const metadata: Metadata = {
  * - `data-scroll-behavior="smooth"`:Next 路由切换时据此临时关掉平滑滚动(globals.css 开了 scroll-behavior: smooth)
  */
 /**
- * fonts2:字体偏好 before-paint 引导。默认霞鹜文楷;在 React hydration 之前就把
+ * 字体偏好 before-paint 引导。默认霞鹜文楷;在 React hydration 之前就把
  * `<html data-font>` 与对应字体 CSS 挂上,避免默认/已选字体首屏闪回系统字。
  * key 与取值必须与 chrome/font-picker.tsx 的 STORAGE_KEY / FontValue 一致。
  * 只注入「当前款 + 文楷回退」的 css(与 FontPicker 的 requiredCss 一致),
  * 其余字体仍等用户选中(或面板预览)时才加载。
+ * 老用户若选了已删除的手写体,这里的 KNOWN 校验会回退到 wenkai。
  */
-const FONT_BOOTSTRAP = `(function(){var d=document;var v=null;try{v=localStorage.getItem("ll-cn-font")}catch(e){}if(!v)v="wenkai";var wenkai=["/fonts/lxgw-wenkai/lxgwwenkai-regular.css","/fonts/lxgw-wenkai/lxgwwenkai-bold.css","/fonts/lxgw-wenkai/lxgwwenkai-light.css"];var m={wenkai:wenkai,kuaile:["/fonts/zcool-kuaile/400.css"],mashan:["/fonts/ma-shan-zheng/400.css"],longcang:["/fonts/long-cang/400.css"],zhimang:["/fonts/zhi-mang-xing/400.css"],liujian:["/fonts/liu-jian-mao-cao/400.css"],xiaowei:["/fonts/zcool-xiaowei/400.css"],qingke:["/fonts/zcool-qingke-huangyou/400.css"]};if(!m[v]){d.documentElement.removeAttribute("data-font");return}d.documentElement.setAttribute("data-font",v);var hrefs=v==="wenkai"?wenkai:m[v].concat(wenkai);for(var i=0;i<hrefs.length;i++){var l=d.createElement("link");l.rel="stylesheet";l.href=hrefs[i];l.setAttribute("data-font-css","");d.head.appendChild(l)}})()`;
+const FONT_BOOTSTRAP = `(function(){var d=document;var v=null;try{v=localStorage.getItem("ll-cn-font")}catch(e){}var wenkai=["/fonts/lxgw-wenkai/lxgwwenkai-regular.css","/fonts/lxgw-wenkai/lxgwwenkai-bold.css","/fonts/lxgw-wenkai/lxgwwenkai-light.css"];var m={wenkai:wenkai,system:[],"noto-sans":["/fonts/noto-sans-sc/index.css"],"noto-serif":["/fonts/noto-serif-sc/index.css"],smiley:["/fonts/smiley-sans/index.css"]};if(!Object.prototype.hasOwnProperty.call(m,v))v="wenkai";if(v!=="system")d.documentElement.setAttribute("data-font",v);else d.documentElement.removeAttribute("data-font");var hrefs=v==="wenkai"?wenkai:m[v].concat(wenkai);for(var i=0;i<hrefs.length;i++){var l=d.createElement("link");l.rel="stylesheet";l.href=hrefs[i];l.setAttribute("data-font-css","");d.head.appendChild(l)}})()`;
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (

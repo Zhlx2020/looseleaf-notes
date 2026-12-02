@@ -1,0 +1,12 @@
+/* Smiley Sans Oblique —— 得意黑, SIL OFL 1.1
+ * 来源: https://github.com/atelier-anchor/smiley-sans (release v2.0.1)
+ * 单 woff2 文件 + 分段 unicode-range: 浏览器仍按区间按需下载字形数据。
+ */
+@font-face {
+  font-family: 'Smiley Sans';
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url(./files/SmileySans-Oblique.ttf.woff2) format('woff2');
+  unicode-range: U+0020-007E, U+00A0-00FF, U+2000-206F, U+2190-21FF, U+3000-303F, U+30FB, U+3400-4DBF, U+4E00-9FFF, U+E000-F8FF, U+F900-FAFF, U+FF00-FFEF;
+}

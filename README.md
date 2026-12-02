@@ -163,7 +163,7 @@ Frontend and backend are separate. The frontend reaches Memos through a BFF.
 - 笔记内嵌对话（```chat）/ Inline chat blocks (```chat)
 - 手绘画板，存进正文、导出图片 / Drawing board that saves images into the note
 - 图片插入与粘贴、点击查看原图 / Image insert, paste and full-size view
-- 笔记贴纸与多款中文手写字体 / Note stickers and multiple Chinese handwriting fonts
+- 笔记贴纸与可切换中文字体（霞鹜文楷／思源黑体／思源宋体／得意黑／系统字体）/ Note stickers and switchable Chinese fonts (LXGW WenKai, Noto Sans SC, Noto Serif SC, Smiley Sans, system)
 - 分享图生成 / Shareable image export
 - 登录、注册、评论，游客只读 / Sign in, sign up, comments, read-only guests
 - 深色模式、移动端适配、键盘快捷键 / Dark mode, mobile layout and keyboard shortcuts

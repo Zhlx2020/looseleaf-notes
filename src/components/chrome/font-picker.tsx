@@ -5,11 +5,10 @@ import * as React from "react";
 import { cn } from "@/lib/utils";
 
 /**
- * Phase fonts2 / Phase 34 —— 正文/标题/预览的中文字体切换。
+ * 正文/标题/预览的中文字体切换。
  *
- * 九款可选,按书体分组:楷(霞鹜文楷默认 / 马善政楷书 / 站酷小薇)、
- * 行(龙藏行书 / 纸芒星)、草(柳建毛草)、圆润(站酷快乐体 / 庆科黄油)、
- * 系统(系统黑体)。
+ * 五款可选,按用途分组:楷(霞鹜文楷默认)、现代(思源黑体 / 思源宋体)、
+ * 标题(得意黑)、系统(系统字体栈)。
  *
  * 实现要点:
  * - 持久化 key `ll-cn-font`(取值见 FontValue);layout.tsx 有一段 before-paint 内联
@@ -20,24 +19,15 @@ import { cn } from "@/lib/utils";
  *   编辑器(note.css / editor.css / .font-body / --font-sans 及各组件 inline fontFamily)
  *   一处覆盖全局生效。
  * - 按需加载:默认页只注入「当前款 + 文楷回退」的 css;其余各款只在用户**打开面板**
- *   时注入,让九行「笔记」样张同时真实渲染(便于横向比较)。浏览器按 unicode-range
- *   只下载「笔记」命中的 1–2 个子集,不是整族 4–20MB。面板收起即卸回仅选中款。
- * - 中文回退链:所选手写体 → 霞鹜文楷 → 系统字,保证字形覆盖(手写体字库不全时
- *   缺字自动落到文楷,而不是宋体/黑体)。
+ *   时注入,让五行样张同时真实渲染。浏览器按 unicode-range 只下载样张命中的子集,
+ *   不是整族 10MB+ 全量加载。面板收起即卸回仅选中款。
+ * - 得意黑只适合标题/短文本:它的样张用短标题「手写的温度」,不拿长段正文做预览;
+ *   正文仍可切换,但建议用于短标题。
  */
 
 const STORAGE_KEY = "ll-cn-font";
 
-type FontValue =
-  | "wenkai"
-  | "system"
-  | "kuaile"
-  | "mashan"
-  | "longcang"
-  | "zhimang"
-  | "liujian"
-  | "xiaowei"
-  | "qingke";
+type FontValue = "wenkai" | "system" | "noto-sans" | "noto-serif" | "smiley";
 
 const DEFAULT_FONT: FontValue = "wenkai";
 
@@ -51,15 +41,11 @@ const WENKAI_CSS = [
   "/fonts/lxgw-wenkai/lxgwwenkai-light.css",
 ] as const;
 
-/** 每款新增字体的 css(各 92 个 unicode-range 子集,只有 400 字重)。 */
+/** 每款新增字体的 css(思源两款各 101 个 unicode-range 子集,400/700 字重)。 */
 const FAMILY_CSS: Record<Exclude<FontValue, "system" | "wenkai">, readonly string[]> = {
-  kuaile: ["/fonts/zcool-kuaile/400.css"],
-  mashan: ["/fonts/ma-shan-zheng/400.css"],
-  longcang: ["/fonts/long-cang/400.css"],
-  zhimang: ["/fonts/zhi-mang-xing/400.css"],
-  liujian: ["/fonts/liu-jian-mao-cao/400.css"],
-  xiaowei: ["/fonts/zcool-xiaowei/400.css"],
-  qingke: ["/fonts/zcool-qingke-huangyou/400.css"],
+  "noto-sans": ["/fonts/noto-sans-sc/index.css"],
+  "noto-serif": ["/fonts/noto-serif-sc/index.css"],
+  smiley: ["/fonts/smiley-sans/index.css"],
 };
 
 interface FontOption {
@@ -68,6 +54,8 @@ interface FontOption {
   /** @font-face 里的 family 名;system 为空。 */
   family: string;
   title: string;
+  /** 面板样张;得意黑用短标题,避免长段正文观感差。 */
+  sample: string;
 }
 
 function option(
@@ -75,31 +63,28 @@ function option(
   label: string,
   family: string,
   title: string,
+  sample = "笔记",
 ): FontOption {
-  return { value, label, family, title };
+  return { value, label, family, title, sample };
 }
 
 const WENKAI = option("wenkai", "霞鹜文楷", "LXGW WenKai", "霞鹜文楷 LXGW WenKai(默认)");
-const SYSTEM = option("system", "系统黑体", "", "系统字体栈");
-const KUAILE = option("kuaile", "站酷快乐体", "ZCOOL KuaiLe", "站酷快乐体 ZCOOL KuaiLe");
-const MASHAN = option("mashan", "马善政楷书", "Ma Shan Zheng", "马善政楷书 Ma Shan Zheng");
-const LONGCANG = option("longcang", "龙藏行书", "Long Cang", "龙藏行书 Long Cang");
-const ZHIMANG = option("zhimang", "纸芒星", "Zhi Mang Xing", "纸芒星行书 Zhi Mang Xing");
-const LIUJIAN = option("liujian", "柳建毛草", "Liu Jian Mao Cao", "柳建毛草草书 Liu Jian Mao Cao");
-const XIAOWEI = option("xiaowei", "站酷小薇", "ZCOOL XiaoWei", "站酷小薇 ZCOOL XiaoWei");
-const QINGKE = option(
-  "qingke",
-  "庆科黄油",
-  "ZCOOL QingKe HuangYou",
-  "庆科黄油圆体 ZCOOL QingKe HuangYou",
+const SYSTEM = option("system", "系统字体", "", "系统字体栈");
+const NOTO_SANS = option("noto-sans", "思源黑体", "Noto Sans SC", "思源黑体 Noto Sans SC");
+const NOTO_SERIF = option("noto-serif", "思源宋体", "Noto Serif SC", "思源宋体 Noto Serif SC");
+const SMILEY = option(
+  "smiley",
+  "得意黑",
+  "Smiley Sans",
+  "得意黑 Smiley Sans(仅建议用于标题/短文本)",
+  "手写的温度",
 );
 
-/** 分组 = 书体。组内顺序即展示顺序。 */
+/** 分组 = 用途。组内顺序即展示顺序。 */
 const GROUPS: ReadonlyArray<{ id: string; label: string; options: readonly FontOption[] }> = [
-  { id: "kai", label: "楷", options: [WENKAI, MASHAN, XIAOWEI] },
-  { id: "xing", label: "行", options: [LONGCANG, ZHIMANG] },
-  { id: "cao", label: "草", options: [LIUJIAN] },
-  { id: "round", label: "圆润", options: [KUAILE, QINGKE] },
+  { id: "kai", label: "楷", options: [WENKAI] },
+  { id: "modern", label: "现代", options: [NOTO_SANS, NOTO_SERIF] },
+  { id: "display", label: "标题", options: [SMILEY] },
   { id: "system", label: "系统", options: [SYSTEM] },
 ];
 
@@ -114,14 +99,14 @@ function previewStack(font: FontOption): string {
   return `"${font.family}", "LXGW WenKai", ${SYSTEM_STACK}`;
 }
 
-/** 当前字体实际需要的 css:非文楷手写体额外带上文楷,作缺字回退。 */
+/** 当前字体实际需要的 css:非文楷字体额外带上文楷,作缺字回退。 */
 function requiredCss(font: FontValue): readonly string[] {
   if (font === "system") return [];
   if (font === "wenkai") return WENKAI_CSS;
   return [...FAMILY_CSS[font], ...WENKAI_CSS];
 }
 
-/** 面板打开时要用到的全部预览 css(去重后统一注入,让九行样张都真实渲染)。 */
+/** 面板打开时要用到的全部预览 css(去重后统一注入,让五行样张都真实渲染)。 */
 const PREVIEW_CSS = Array.from(
   new Set(ALL_OPTIONS.flatMap((item) => requiredCss(item.value))),
 );
@@ -266,7 +251,7 @@ export function FontPicker() {
                         className="text-[1.05rem] leading-none text-ink"
                         style={{ fontFamily: previewStack(item) }}
                       >
-                        笔记
+                        {item.sample}
                       </span>
                     </button>
                   );
