@@ -37,6 +37,13 @@ Write on the left, preview on the right. The toolbar inserts annotations, code, 
 在纸上直接画，保存后作为图片插入笔记正文，纸纹与屏幕一致。
 Draw on the paper; saving inserts the image into the note, with the same paper texture as on screen.
 
+### 气泡对话 / Chat
+
+![对话](./screenshots/chat.jpg)
+
+用 ```chat 写一段对话，渲染成左右两侧的聊天气泡。
+Write a chat block with ```chat and it renders as left/right speech bubbles.
+
 ## 快速启动 / Quick start
 
 需要 Node.js 18+ 和 pnpm。Requires Node.js 18+ and pnpm.
