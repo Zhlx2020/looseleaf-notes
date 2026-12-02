@@ -58,3 +58,11 @@ docs/**/*.pdf
 
 # 损坏的旧 git 目录(重建时留下的备份,不入库)
 .git-broken-*/
+
+# 开发过程产物（验收脚本、任务书、内部文档、agent 契约）
+/scripts/
+/docs/
+/briefs/
+/AGENTS.md
+/CLAUDE.md
+/BRIEF*.md
