@@ -89,14 +89,12 @@ export function Toc({ headings }: TocProps) {
         // 定位由本组件独占(Phase 31):回到官方位置 —— 贴在正文纸**右侧**留白区,
         // `left-full` 让纸签左缘对齐正文纸右缘,`ms-6` 留一道缝。左栏让给信息卡
         // (note-meta-rail.tsx),两边对称。调用方只传 headings,不传定位 className。
-        "dk-toc absolute top-0 left-full ms-6 hidden w-52 xl:block",
+        "dk-toc absolute top-0 left-full ms-6 hidden h-full w-52 xl:block",
       )}
     >
-      {/* 需求②(2026-12-02):目录纸签**不**跟随页面滚动 —— 去掉 sticky,随正文一起滚走。
-          容器保持 `self-start` + 与正文纸顶对齐(绝对定位 top-0),高度由内容决定(不再 h-full,
-          那是给 sticky 留行程用的)。当前项高亮仍由 scroll 测量驱动,只是纸签本体不动。
-          与左栏信息条同款做法(shelf-sidebar-v2.tsx 是首页的同需求)。 */}
-      <div className="self-start">
+      {/* 目录纸签跟随滚动:外层 absolute 提供 h-full 行程,内层 sticky 贴住 top-24。
+          Paper 本身不拉伸,仍是内容高度,避免出现整栏黑框。 */}
+      <div className="sticky top-24 self-start">
         <Paper
           as="nav"
           aria-label="本篇目录"

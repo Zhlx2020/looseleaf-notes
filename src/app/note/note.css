@@ -266,6 +266,15 @@
   line-height: 1.7;
 }
 
+/* 官方 CodeBlock 的 <code> 块不能继承行内代码底色/内边距,否则代码文字背后会出现浅灰矩形。 */
+.ll-note-prose [data-slot="code-block-code"] {
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: inherit;
+  font-size: inherit;
+}
+
 /*
  * 图片现在一律由 Polaroid 组件渲染(components.img),内部的 img 由
  * render-extra 传入的 `object-contain` 缩放进 4:3 照片窗
