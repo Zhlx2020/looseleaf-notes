@@ -96,6 +96,17 @@ pnpm build
 用 systemd、pm2 或 Docker 常驻运行。`pnpm start` 默认监听 3000 端口。
 Keep it running with systemd, pm2 or Docker. `pnpm start` listens on port 3000 by default.
 
+```bash
+# 默认 3000 / Default port 3000
+pnpm start
+
+# 指定端口，例如 8080 / Use a custom port, e.g. 8080
+pnpm start -p 8080
+```
+
+systemd 的 `ExecStart` 或 pm2 的启动命令同样加 `-p 8080`；也可直接运行 `./node_modules/.bin/next start -p 8080`。
+In systemd `ExecStart` or pm2, append `-p 8080`. You can also run `./node_modules/.bin/next start -p 8080` directly.
+
 ### 3. 配置 / Configuration
 
 在 `app/.env.local` 设置两个变量。Set two variables in `app/.env.local`:
