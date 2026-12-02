@@ -87,25 +87,38 @@ All data lives in the `--data` directory. Keep it outside the web app directory.
 
 ### 2. 部署前端 / Deploy the frontend
 
+用 Node 直接运行，或构建 Docker 镜像。Run with Node, or build a Docker image.
+
+**Node 方式 / Node:**
+
 ```bash
 cd app
 pnpm install
 pnpm build
+pnpm start            # 默认 3000 / default 3000
+pnpm start -p 8080    # 指定端口 / custom port
 ```
 
-用 systemd、pm2 或 Docker 常驻运行。`pnpm start` 默认监听 3000 端口。
-Keep it running with systemd, pm2 or Docker. `pnpm start` listens on port 3000 by default.
+**Docker 方式 / Docker:**
 
 ```bash
-# 默认 3000 / Default port 3000
-pnpm start
+cd app
+docker build -t looseleaf-notes:v1.0 .
 
-# 指定端口，例如 8080 / Use a custom port, e.g. 8080
-pnpm start -p 8080
+# Memos 在同一台机器：容器用 host.docker.internal 访问宿主机
+# Memos on the same host: the container reaches it via host.docker.internal
+docker run -d --name looseleaf-notes -p 3000:3000 \
+  --add-host=host.docker.internal:host-gateway \
+  -e MEMOS_BASE_URL=http://host.docker.internal:8081 \
+  -e MEMOS_PAT='<your Personal Access Token>' \
+  looseleaf-notes:v1.0
 ```
 
-systemd 的 `ExecStart` 或 pm2 的启动命令同样加 `-p 8080`；也可直接运行 `./node_modules/.bin/next start -p 8080`。
-In systemd `ExecStart` or pm2, append `-p 8080`. You can also run `./node_modules/.bin/next start -p 8080` directly.
+如果 Memos 在另一台机器，把 `MEMOS_BASE_URL` 改成它的实际地址。
+If Memos runs on another machine, set `MEMOS_BASE_URL` to its real address.
+
+用 systemd、pm2 或 Docker 常驻运行。`pnpm start` 默认监听 3000 端口。
+Keep the process running with systemd, pm2 or Docker. `pnpm start` listens on port 3000 by default.
 
 ### 3. 配置 / Configuration
 
