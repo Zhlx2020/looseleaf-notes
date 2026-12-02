@@ -268,7 +268,7 @@
 
 /*
  * 图片现在一律由 Polaroid 组件渲染(components.img),内部的 img 由
- * `[data-slot="polaroid-image"] img` 用 `size-full object-cover` 填满方形窗口
+ * render-extra 传入的 `object-contain` 缩放进 4:3 照片窗
  * (特异性更高,这里的 max-width 不会去 clobber 它)。这条规则只兜住
  * 未来「没有走组件」的裸 <img>,避免撑破纸面。
  */

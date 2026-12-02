@@ -180,7 +180,7 @@ function Td({ node, children, ...rest }: React.ComponentProps<"td"> & Nodeish) {
  *
  * Phase 39:宝丽来形制向官网看齐 ——
  * - `fastener="pin" fastenerTone="tomato"`:顶部居中的红色图钉(官方 Fastener 的 pin 形制);
- * - `object-cover` 自动裁剪铺满 4:3 照片窗(超长图取中),不再留纸底空白;
+ * - `object-contain` 把整张图缩放进 4:3 照片窗(超宽/超长图完整可见,不裁主体),纸色背景兜住留白;
  * - 点击打开的仍是**未裁剪原图**:ImageLightbox 的 `src` 与这里同源,遮罩内 `object-contain` 完整展示。
  *
  * Phase 43:用户反馈详情页图片过大 —— 外框由正文列全宽(660px)收敛到
@@ -214,22 +214,22 @@ function PolaroidFigure({ node }: React.ComponentProps<"img"> & Nodeish) {
       <PolaroidImage
         label={alt || undefined}
         seed={hashOf(src)}
-        className="aspect-[4/3] max-h-[28rem] [&_img]:absolute [&_img]:inset-0 [&_img]:object-cover"
+        className="aspect-[4/3] max-h-[28rem] bg-paper [&_img]:absolute [&_img]:inset-0 [&_img]:object-contain"
       >
         {/* 触发器 span 与 img 都绝对定位铺满照片窗:
             aspect-ratio 派生的高度对百分比子元素不是「确定高度」,`h-full` 会退化成 auto,
-            图片就会按自然高溢出被 overflow-hidden 裁掉。inset-0 直接以照片窗为包含块,
-            object-cover 才能在 4:3 框内裁剪铺满(超长图取中)。点击区仍是整个照片窗。 */}
+            图片就会按自然高溢出。inset-0 直接以照片窗为包含块,object-contain
+            在 4:3 框内完整缩放(超宽留上下、超长留左右),点击区仍是整个照片窗。 */}
         <ImageLightbox src={src} alt={alt ?? ""} className="absolute inset-0">
           {/* note.css 的 `.ll-note-prose img { height:auto }` 与组件里的
               `[&_img]:size-full` 同特异性且后加载,会把 height:100% 压回 auto;
-              这里用 inline style 拿回确定高度,object-cover 才能铺满裁剪。 */}
+              这里用 inline style 拿回确定高度,object-contain 才能按 4:3 照片窗等比缩放。 */}
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={src}
             alt={alt ?? ""}
             loading="lazy"
-            style={{ width: "100%", height: "100%", objectFit: "cover" }}
+            style={{ width: "100%", height: "100%", objectFit: "contain" }}
           />
         </ImageLightbox>
       </PolaroidImage>

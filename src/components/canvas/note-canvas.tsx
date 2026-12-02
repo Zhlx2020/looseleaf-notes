@@ -3,7 +3,7 @@
 import * as React from "react";
 import { createPortal } from "react-dom";
 import { Canvas, type CanvasHandle, type Scene, type ToolName } from "@usememos/canvas/react";
-import { createScene, drawingFileName, readScenePng } from "@usememos/canvas";
+import { createScene, drawingFileName, readScenePng, type Alignment, type SelectionLayoutState } from "@usememos/canvas";
 
 import { Button } from "@/components/ui/button";
 import { Icon } from "@/components/ui/icon";
@@ -24,7 +24,8 @@ import {
   type FillMode,
 } from "@/lib/canvas/theme";
 import { cn } from "@/lib/utils";
-import { CanvasToolbar } from "./canvas-toolbar";
+import { deleteAsset, insertAsset, listAssets, saveSelectionAsset, type CanvasAsset } from "@/lib/canvas/assets";
+import { CanvasToolbar, type ArrangeState } from "./canvas-toolbar";
 
 /**
  * 笔记画板 —— 自包含组件。
@@ -119,6 +120,12 @@ export function NoteCanvas({
   const [canUndo, setCanUndo] = React.useState(false);
   const [canRedo, setCanRedo] = React.useState(false);
   const [spaceHeld, setSpaceHeld] = React.useState(false);
+  const [layout, setLayout] = React.useState<SelectionLayoutState>({ itemCount: 0, canAlign: false, canDistributeHorizontally: false, canDistributeVertically: false });
+  const [canUngroup, setCanUngroup] = React.useState(false);
+  const [assets, setAssets] = React.useState<CanvasAsset[]>([]);
+  const [assetOpen, setAssetOpen] = React.useState(false);
+  const [assetName, setAssetName] = React.useState("");
+  const [assetError, setAssetError] = React.useState<string | null>(null);
 
   const canvasRef = React.useRef<CanvasHandle>(null);
   const titleId = React.useId();
@@ -144,6 +151,10 @@ export function NoteCanvas({
     setInitialScene(null);
     setCanUndo(false);
     setCanRedo(false);
+    setLayout({ itemCount: 0, canAlign: false, canDistributeHorizontally: false, canDistributeVertically: false });
+    setCanUngroup(false);
+    setAssetError(null);
+    setAssetOpen(false);
     setOpen(true);
   };
 
@@ -258,6 +269,104 @@ export function NoteCanvas({
     if (!handle) return;
     setCanUndo(handle.canUndo());
     setCanRedo(handle.canRedo());
+    setLayout(handle.getSelectionLayoutState());
+    setCanUngroup(selectedGroupId() !== null);
+  };
+
+  // 取消组合的可用态:引擎的 layout state 不直接报告“选中的是组”,
+  // 这里按 Scene 的 groupIds(innermost→outermost)判断所选内容全部属于同一个组。
+  const selectedGroupId = (): string | null => {
+    const handle = canvasRef.current;
+    if (!handle) return null;
+    const ids = new Set(handle.getSelection());
+    if (ids.size === 0) return null;
+    const groups = handle.getScene().elements
+      .filter((el) => ids.has(el.id) && !el.isDeleted)
+      .map((el) => el.groupIds?.[el.groupIds.length - 1] ?? null);
+    const group = groups[0];
+    return group && groups.every((g) => g === group) ? group : null;
+  };
+
+  // 所有排列命令都先 commitText() 再调引擎 API,和引擎快捷键走同一条历史路径(一个 undo step)。
+  const runArrange = (action: () => void) => {
+    const handle = canvasRef.current;
+    if (!handle) return;
+    handle.commitText();
+    action();
+    handle.focus();
+    syncHistory();
+  };
+
+  const refreshAssets = () => setAssets(listAssets());
+
+  const toggleAssetLibrary = () => {
+    setAssetOpen((open) => {
+      if (!open) {
+        refreshAssets();
+        setAssetError(null);
+      }
+      return !open;
+    });
+  };
+
+  const saveAsset = () => {
+    const handle = canvasRef.current;
+    if (!handle) return;
+    handle.commitText();
+    const selection = handle.getSelection();
+    if (selection.length === 0) {
+      setAssetError("请先在画布上选中要保存的元素。");
+      return;
+    }
+    const saved = saveSelectionAsset(handle.getScene(), selection, assetName);
+    if (!saved) {
+      setAssetError("保存失败：浏览器存储空间不足或选中内容无效。");
+      return;
+    }
+    setAssetName("");
+    setAssetError(null);
+    refreshAssets();
+  };
+
+  const insertAssetToCanvas = (asset: CanvasAsset) => {
+    const handle = canvasRef.current;
+    if (!handle) return;
+    handle.commitText();
+    const viewport = handle.getViewport();
+    const host = handle as unknown as { root?: HTMLElement };
+    const width = host.root?.clientWidth || 800;
+    const height = host.root?.clientHeight || 600;
+    const next = insertAsset(handle.getScene(), asset, {
+      width,
+      height,
+      scrollX: viewport.scrollX,
+      scrollY: viewport.scrollY,
+      zoom: viewport.zoom,
+    });
+    if (!next) {
+      setAssetError("插入失败：素材内容无效。");
+      return;
+    }
+    handle.setScene(next.scene);
+    handle.setSelection(next.ids);
+    handle.focus();
+    setAssetError(null);
+    setDirty(true);
+    syncHistory();
+  };
+
+  const removeAsset = (id: string) => {
+    deleteAsset(id);
+    refreshAssets();
+  };
+
+  const arrange: ArrangeState = {
+    itemCount: layout.itemCount,
+    canGroup: layout.itemCount >= 2,
+    canUngroup,
+    canAlign: layout.canAlign,
+    canDistributeHorizontally: layout.canDistributeHorizontally,
+    canDistributeVertically: layout.canDistributeVertically,
   };
 
   const close = () => {
@@ -455,7 +564,7 @@ export function NoteCanvas({
                   </div>
 
                   {/* 工具条 */}
-                  <div className="border-b border-pencil-mark/20 px-4 pb-2 sm:px-5">
+                  <div className="relative border-b border-pencil-mark/20 px-4 pb-2 sm:px-5">
                     <CanvasToolbar
                       tool={tool}
                       color={color}
@@ -466,6 +575,11 @@ export function NoteCanvas({
                       pens={palette.pens}
                       canUndo={canUndo}
                       canRedo={canRedo}
+                      arrange={arrange}
+                      assets={assets}
+                      assetOpen={assetOpen}
+                      assetName={assetName}
+                      assetError={assetError}
                       onTool={chooseTool}
                       onColor={chooseColor}
                       onBrush={chooseBrush}
@@ -474,6 +588,15 @@ export function NoteCanvas({
                       onFillColor={chooseFillColor}
                       onUndo={undo}
                       onRedo={redo}
+                      onGroup={() => runArrange(() => canvasRef.current?.groupSelection())}
+                      onUngroup={() => runArrange(() => canvasRef.current?.ungroupSelection())}
+                      onAlign={(alignment: Alignment) => runArrange(() => canvasRef.current?.alignSelection(alignment))}
+                      onDistribute={(direction) => runArrange(() => canvasRef.current?.distributeSelection(direction))}
+                      onAssetToggle={toggleAssetLibrary}
+                      onAssetName={setAssetName}
+                      onAssetSave={saveAsset}
+                      onAssetInsert={insertAssetToCanvas}
+                      onAssetDelete={removeAsset}
                     />
                   </div>
 
@@ -493,6 +616,7 @@ export function NoteCanvas({
                             setDirty(true);
                             syncHistory();
                           }}
+                          onSelectionChange={() => syncHistory()}
                           onToolChange={(t) => setTool(t)}
                           onError={(e) => {
                             setStatus("error");
