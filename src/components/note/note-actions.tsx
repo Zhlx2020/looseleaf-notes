@@ -14,6 +14,7 @@ import {
   type StickerPickerItem,
 } from "@/components/ui/sticker-picker";
 import { stickerCatalog } from "@/lib/ink/recipes/sticker-ink";
+import { downloadNoteHtml, printNotePdf } from "@/lib/note-export";
 import { cn } from "@/lib/utils";
 import { downloadShareImage, shareNoteImage } from "@/lib/share";
 
@@ -38,18 +39,43 @@ interface NoteActionsProps {
 
 export function NoteActions({ noteId, content, createTime }: NoteActionsProps) {
   const [sharing, setSharing] = React.useState(false);
-  const [shareError, setShareError] = React.useState<string | null>(null);
+  const [exportError, setExportError] = React.useState<string | null>(null);
 
   const onShare = async () => {
     setSharing(true);
-    setShareError(null);
+    setExportError(null);
     try {
       const blob = await shareNoteImage({ content, createTime, id: noteId });
       downloadShareImage(blob, `note-${noteId}.png`);
     } catch (e) {
-      setShareError((e as Error).message);
+      setExportError((e as Error).message);
     } finally {
       setSharing(false);
+    }
+  };
+
+  /** 只取当前可见的 article：顶栏 / 侧栏 / 评论 / 操作按钮都不在节点里。 */
+  const currentArticle = () => document.querySelector<HTMLElement>("article[data-slot='paper']");
+
+  const onExportHtml = async () => {
+    setExportError(null);
+    const article = currentArticle();
+    if (!article) return;
+    try {
+      await downloadNoteHtml(article, noteId);
+    } catch (e) {
+      setExportError((e as Error).message);
+    }
+  };
+
+  const onExportPdf = async () => {
+    setExportError(null);
+    const article = currentArticle();
+    if (!article) return;
+    try {
+      await printNotePdf(article, noteId);
+    } catch (e) {
+      setExportError((e as Error).message);
     }
   };
 
@@ -69,9 +95,39 @@ export function NoteActions({ noteId, content, createTime }: NoteActionsProps) {
         {sharing ? "生成中…" : "分享图"}
       </Button>
 
-      {shareError ? (
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="gap-1.5"
+        style={{ fontFamily: "var(--font-ui-stack)" }}
+        seed={`export-html-${noteId}`}
+        aria-label="导出 HTML"
+        title="导出 HTML"
+        onClick={() => void onExportHtml()}
+      >
+        <Icon name="download" size={15} />
+        导出 HTML
+      </Button>
+
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        className="gap-1.5"
+        style={{ fontFamily: "var(--font-ui-stack)" }}
+        seed={`export-pdf-${noteId}`}
+        aria-label="导出 PDF"
+        title="导出 PDF"
+        onClick={() => void onExportPdf()}
+      >
+        <Icon name="file-text" size={15} />
+        导出 PDF
+      </Button>
+
+      {exportError ? (
         <span className="font-body text-xs text-red" role="alert">
-          {shareError}
+          {exportError}
         </span>
       ) : null}
     </div>
